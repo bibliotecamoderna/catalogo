@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Catalogo Biblioteca Vico</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d2f6f">
+<link rel="apple-touch-icon" href="icona-192.png">
+<meta name="apple-mobile-web-app-title" content="Biblioteca Vico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}
+/* VOICE everyday: a school library tool for students and colleagues
+   IDEA the library itself: shelves of spines and the white call-number label on each book
+   PICTURE the whole collection as one shelf, a spine per Dewey class sized by its volumes; click a spine to browse it
+   COLOUR white ground, ink, deep library blue band, ten muted spine hues, label red accent
+   TYPE Literata (book titles, headline) + Inter (interface)
+   LAYOUT blue band with title and big search; shelf full width under it; filters row; result cards with label on the left. Phone: same order, stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131c);--ink:light-dark(#16181d,#e9ebf1);--mute:light-dark(#5a606c,#a3a9b6);--line:light-dark(#e3e5ea,#2a2f3c);--band:light-dark(#1d2f6f,#16224f);--bandink:#ffffff;--soft:light-dark(#f3f5fa,#181c28);--red:light-dark(#b3261e,#ff8a80);--label:light-dark(#ffffff,#f4f1e8);--labelink:#16181d}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem);padding-bottom:1.6rem}
+h1{font:700 clamp(32px,5vw,48px)/1.05 Literata,Georgia,serif;letter-spacing:-.02em;margin:0 0 .3rem}
+.sub{margin:0 0 1.2rem;opacity:.85;font-size:16px}
+.search{display:flex;gap:8px;flex-wrap:wrap}
+#q{flex:1 1 300px;font:inherit;font-size:18px;padding:14px 16px;border-radius:10px;border:2px solid transparent;background:#fff;color:#16181d}
+#q:focus{outline:none;border-color:#ffd54a}
+.ex{margin-top:.8rem;font-size:14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ex button{font:inherit;font-size:14px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:4px 12px;cursor:pointer}
+.ex button:hover{background:rgba(255,255,255,.25)}
+.shelfband{background:var(--soft);padding-block:1.4rem 1rem;border-bottom:1px solid var(--line)}
+.shelfhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:.6rem}
+.shelfhead h2{font:600 18px/1.2 Literata,Georgia,serif;margin:0}
+.shelfhead span{color:var(--mute);font-size:14px}
+.shelf{display:flex;gap:4px;align-items:flex-end;height:220px;border-bottom:8px solid light-dark(#8a6a4a,#5b4630);padding:0 2px}
+.spine{flex:1 1 0;min-width:30px;border:0;border-radius:3px 3px 0 0;cursor:pointer;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:8px 2px 6px;position:relative;transition:transform .15s,filter .15s;overflow:hidden}
+.spine:hover{transform:translateY(-6px)}
+.spine.on{outline:3px solid var(--red);outline-offset:2px;transform:translateY(-10px)}
+.shelf.pick .spine:not(.on){filter:saturate(.35) opacity(.7)}
+.spine b{font-size:13px;font-weight:600;letter-spacing:.02em}
+.spine i{font-style:normal;writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;white-space:nowrap;margin-top:6px;opacity:.95;overflow:hidden;text-overflow:ellipsis;flex:1 1 0;min-height:0}
+.spine small{font-size:12px;opacity:.85}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-block:1rem;border-bottom:1px solid var(--line)}
+select{font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;padding:8px 12px;background:var(--bg);color:var(--ink);border:0;cursor:pointer;min-height:40px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff}
+.count{margin-left:auto;color:var(--mute);font-size:15px}
+.count strong{color:var(--ink)}
+#reset{font:inherit;font-size:14px;background:none;border:0;color:var(--red);cursor:pointer;text-decoration:underline;padding:4px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;padding-block:1.2rem 3rem}
+#list{list-style:none;margin:0;padding:0}
+.card{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.lab{background:var(--label);color:var(--labelink);border:1px solid light-dark(#cfd3db,#d8d2c0);border-radius:6px;text-align:center;padding:8px 4px;align-self:start;box-shadow:inset 0 3px 0 var(--red);font-variant-numeric:tabular-nums}
+.lab b{display:block;font-size:17px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.lab span{display:block;font-size:15px;letter-spacing:.06em;font-weight:500}
+.card h3{font:600 19px/1.3 Literata,Georgia,serif;margin:0 0 2px;overflow-wrap:anywhere}
+.au{margin:0;font-size:15px}
+.pub{margin:2px 0 0;color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.tag.g{background:light-dark(#e8edfb,#1e2a52);border-color:transparent}
+.tag.a{background:light-dark(#fdeceb,#4a1f1c);border-color:transparent}
+details{margin-top:6px;font-size:14px;color:var(--mute)}
+summary{cursor:pointer;width:max-content}
+details p{margin:4px 0}
+mark{background:light-dark(#fff1a8,#5c4d00);color:inherit;border-radius:2px}
+.more{margin:1.2rem 0;font:inherit;font-size:16px;padding:10px 20px;border-radius:8px;border:1px solid var(--band);background:var(--bg);color:var(--ink);cursor:pointer}
+.empty{padding:2rem 0;color:var(--mute)}
+aside{font-size:15px}
+aside section{background:var(--soft);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+aside h2{font:600 17px/1.25 Literata,Georgia,serif;margin:0 0 6px}
+aside p{margin:0 0 8px}
+aside .lab{display:inline-block;width:88px;margin:4px 0 8px}
+footer{border-top:1px solid var(--line);padding-block:1.2rem 2rem;color:var(--mute);font-size:14px}
+.load{padding:2rem 0;color:var(--mute)}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}aside{order:2}}
+@media(max-width:600px){.shelf{height:140px;gap:2px}.spine{min-width:24px}.spine i{display:none}.spine small{writing-mode:vertical-rl;transform:rotate(180deg);margin-top:4px}.spine b{font-size:12px}.card{grid-template-columns:70px minmax(0,1fr);gap:12px}.lab b{font-size:15px}.lab span{font-size:13px}.count{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){.spine{transition:none}}
+</style>
+
+<header class="band"><div class="wrap">
+  <h1>Catalogo della biblioteca</h1>
+  <p class="sub">Convitto Nazionale "G.B. Vico" di Chieti. Cerca tra gli 11.331 volumi per titolo, autore, editore, argomento o collocazione.</p>
+  <form class="search" id="f" role="search">
+    <input id="q" type="search" placeholder="Es. Calvino, Odissea, storia di Chieti, 853 SCI" autocomplete="off" aria-label="Cerca nel catalogo">
+  </form>
+  <div class="ex">Prova: <button type="button">Calvino</button><button type="button">Odissea</button><button type="button">Caravaggio</button><button type="button">Abruzzo</button><button type="button">Pirandello</button><button type="button">fisica</button></div>
+</div></header>
+
+<div class="shelfband band"><div class="wrap">
+  <div class="shelfhead"><h2>La biblioteca su uno scaffale</h2><span>Ogni dorso è una classe Dewey: più libri ha, più è grande. Tocca un dorso per sfogliarla.</span></div>
+  <div class="shelf" id="shelf"></div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <div class="controls">
+    <select id="div" aria-label="Sezione"><option value="">Tutte le sezioni</option></select>
+    <div class="seg" id="loc" role="group" aria-label="Ubicazione">
+      <button type="button" data-v="" aria-pressed="true">Tutta la sala</button><button type="button" data-v="g" aria-pressed="false">Generale</button><button type="button" data-v="a" aria-pressed="false">Fondo Aloè</button>
+    </div>
+    <select id="sort" aria-label="Ordina">
+      <option value="rel">Ordina per pertinenza</option><option value="tit">Titolo A-Z</option><option value="col">Collocazione (ordine degli scaffali)</option><option value="new">Anno, dal più recente</option><option value="old">Anno, dal più vecchio</option>
+    </select>
+    <span class="count" id="count"></span>
+    <button type="button" id="reset" hidden>Azzera filtri</button>
+  </div>
+  <div class="main">
+    <div><ul id="list"><li class="load">Carico il catalogo…</li></ul><button class="more" id="more" hidden>Mostra altri</button></div>
+    <aside>
+      <section>
+        <h2>Come trovo il libro sullo scaffale</h2>
+        <p>Ogni libro ha un'etichetta sul dorso: è la sua <strong>collocazione</strong>, cioè il suo indirizzo.</p>
+        <div class="lab"><b>853</b><span>SCI</span></div>
+        <p>Il numero dice l'argomento (853 = narrativa italiana), le lettere sono le prime tre del cognome dell'autore (SCI = Sciascia). Cerca prima il numero, poi le lettere.</p>
+      </section>
+      <section>
+        <h2>Generale o Fondo Aloè?</h2>
+        <p>Il <strong>Fondo Aloè</strong> è una donazione: i suoi libri stanno nella stessa sala ma su scaffali propri. Ogni risultato ti dice dove cercare. Se un libro ha più copie, puoi trovarle in tutti e due i punti.</p>
+      </section>
+      <section>
+        <h2>L'hai trovato?</h2>
+        <p>Annota collocazione e ubicazione e chiedi il prestito in biblioteca.</p>
+      </section>
+    </aside>
+  </div>
+</div></div>
+
+<footer class="band"><div class="wrap">Versione 0. Dati tratti dal catalogo della biblioteca (file del 26 novembre 2026). Il catalogo non mostra se un libro è già in prestito: chiedi in biblioteca.</div></footer>
+
+<script>
+{
+const CLASSI=[['0','Opere generali','#5b6474'],['1','Filosofia e psicologia','#6d4c8f'],['2','Religione','#8a5a2b'],['3','Scienze sociali','#2f6f8f'],['4','Lingue','#3b8a6e'],['5','Scienze','#2e7d32'],['6','Tecnologia','#7a6a1e'],['7','Arti','#b3471f'],['8','Letteratura','#1d2f6f'],['9','Storia e geografia','#8e2a4a']];
+const DIV={'00':'Informatica e opere generali','01':'Bibliografie','02':'Biblioteche e informazione','03':'Enciclopedie','05':'Periodici','06':'Associazioni e musei','07':'Giornalismo ed editoria','08':'Raccolte','09':'Manoscritti e libri rari',
+'10':'Filosofia','11':'Metafisica','12':'Teoria della conoscenza','13':'Parapsicologia','14':'Scuole filosofiche','15':'Psicologia','16':'Logica','17':'Etica','18':'Filosofia antica e medievale','19':'Filosofia moderna',
+'20':'Religione','21':'Filosofia della religione','22':'Bibbia','23':'Cristianesimo','24':'Vita cristiana','25':'Chiese e ordini religiosi','26':'Chiesa e società','27':'Storia del cristianesimo','28':'Confessioni cristiane','29':'Altre religioni',
+'30':'Sociologia','31':'Statistica','32':'Politica','33':'Economia','34':'Diritto','35':'Pubblica amministrazione','36':'Problemi e servizi sociali','37':'Educazione','38':'Commercio e trasporti','39':'Usi, costumi, folklore',
+'40':'Linguaggio','41':'Linguistica','42':'Lingua inglese','43':'Lingua tedesca','44':'Lingua francese','45':'Lingua italiana','46':'Spagnolo e portoghese','47':'Latino','48':'Greco','49':'Altre lingue',
+'50':'Scienze','51':'Matematica','52':'Astronomia','53':'Fisica','54':'Chimica','55':'Scienze della Terra','56':'Paleontologia','57':'Biologia','58':'Botanica','59':'Zoologia',
+'60':'Tecnologia','61':'Medicina e salute','62':'Ingegneria','63':'Agricoltura','64':'Casa e cucina','65':'Gestione e comunicazione','66':'Chimica industriale','67':'Manifatture','68':'Artigianato','69':'Edilizia',
+'70':'Arte','71':'Urbanistica e paesaggio','72':'Architettura','73':'Scultura','74':'Disegno e arti decorative','75':'Pittura','76':'Grafica e stampe','77':'Fotografia','78':'Musica','79':'Spettacolo, giochi, sport',
+'80':'Letteratura in generale','81':'Letteratura americana','82':'Letteratura inglese','83':'Letteratura tedesca','84':'Letteratura francese','85':'Letteratura italiana','86':'Letteratura spagnola e portoghese','87':'Letteratura latina','88':'Letteratura greca','89':'Altre letterature (russa e altre)',
+'90':'Storia','91':'Geografia e viaggi','92':'Biografie','93':'Storia antica','94':'Storia d\'Europa','95':'Storia dell\'Asia','96':'Storia dell\'Africa','97':'Storia del Nord America','98':'Storia del Sud America','99':'Altre aree'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9.]+/g,' ');
+const fmt=n=>n.toLocaleString('it-IT');
+let D=[],st={q:'',cls:'',div:'',loc:'',sort:'rel',shown:40},res=[];
+function prep(r){
+  const m=r.c.match(/^(\d+)/);const n=m?m[1].padStart(3,'0'):'000';
+  r.k=n[0];r.d=n.slice(0,2);
+  r.nt=norm(r.t);r.na=norm(r.a);r.h=' '+r.nt+' '+r.na+' '+norm([r.p,r.s,r.c,r.e].join(' '))+' ';
+  const sp=r.c.search(/\s/);r.cn=sp>0?r.c.slice(0,sp):r.c;r.cl=sp>0?r.c.slice(sp+1):'';
+  return r;
+}
+function shelf(){
+  const cnt={};D.forEach(r=>{cnt[r.k]=(cnt[r.k]||0)+r.g+r.f});
+  $('#shelf').innerHTML=CLASSI.map(([k,n,c])=>{const v=cnt[k]||0;const h=58+42*Math.sqrt(v/Math.max(...Object.values(cnt)));
+    return `<button class="spine" data-k="${k}" style="flex-grow:${Math.sqrt(v).toFixed(1)};height:${h}%;background:${c}" title="${esc(n)}: ${fmt(v)} volumi" aria-label="${esc(n)}, ${fmt(v)} volumi"><b>${k}00</b><small>${fmt(v)}</small><i>${esc(n)}</i></button>`}).join('');
+  $('#shelf').querySelectorAll('.spine').forEach(b=>b.onclick=()=>{st.cls=st.cls===b.dataset.k?'':b.dataset.k;st.div='';divs();run()});
+}
+function divs(){
+  const s=$('#div');
+  if(!st.cls){s.innerHTML='<option value="">Tutte le sezioni</option>';s.disabled=true;return}
+  const c={};D.forEach(r=>{if(r.k===st.cls)c[r.d]=(c[r.d]||0)+r.g+r.f});
+  s.disabled=false;
+  s.innerHTML=`<option value="">Tutta la classe ${st.cls}00 (${esc(CLASSI[+st.cls][1])})</option>`+Object.keys(c).sort().map(d=>`<option value="${d}">${d}0 ${esc(DIV[d]||'')} (${fmt(c[d])})</option>`).join('');
+  s.value=st.div;
+}
+function run(){
+  const toks=norm(st.q).split(' ').filter(Boolean);
+  res=[];
+  for(const r of D){
+    if(st.cls&&r.k!==st.cls)continue;
+    if(st.div&&r.d!==st.div)continue;
+    if(st.loc==='g'&&!r.g)continue;
+    if(st.loc==='a'&&!r.f)continue;
+    let sc=0,ok=true;
+    for(const t of toks){
+      if(!r.h.includes(t)){ok=false;break}
+      sc+=(' '+r.nt+' ').includes(' '+t)?4:r.nt.includes(t)?3:r.na.includes(t)?2:1;
+    }
+    if(!ok)continue;
+    if(toks.length&&r.nt.startsWith(toks.join(' ')))sc+=5;
+    r.sc=sc;res.push(r);
+  }
+  const by={tit:(a,b)=>a.nt.localeCompare(b.nt),col:(a,b)=>a.c.localeCompare(b.c,'it',{numeric:true}),new:(a,b)=>(b.y||0)-(a.y||0),old:(a,b)=>(a.y||9999)-(b.y||9999)};
+  const s=st.sort==='rel'?(toks.length?(a,b)=>b.sc-a.sc||a.nt.localeCompare(b.nt):by.col):by[st.sort];
+  res.sort(s);st.shown=40;draw();
+}
+function hi(txt,toks){
+  let h=esc(txt);if(!toks.length)return h;
+  const n=norm(txt);const marks=[];
+  toks.forEach(t=>{let i=n.indexOf(t);while(i>-1){marks.push([i,i+t.length]);i=n.indexOf(t,i+t.length)}});
+  if(n.length!==txt.length||!marks.length)return h;
+  marks.sort((a,b)=>a[0]-b[0]);let out='',p=0;
+  for(const [a,b] of marks){if(a<p)continue;out+=esc(txt.slice(p,a))+'<mark>'+esc(txt.slice(a,b))+'</mark>';p=b}
+  return out+esc(txt.slice(p));
+}
+function ub(r){
+  const n=r.g+r.f,t=[];
+  if(r.g)t.push(`<span class="tag g">Generale${n>1&&r.f?` (${r.g})`:''}</span>`);
+  if(r.f)t.push(`<span class="tag a">Fondo Aloè${n>1&&r.g?` (${r.f})`:''}</span>`);
+  if(n>1)t.push(`<span class="tag">${n} copie</span>`);
+  return t.join('');
+}
+function draw(){
+  const toks=norm(st.q).split(' ').filter(Boolean);
+  const vol=res.reduce((s,r)=>s+r.g+r.f,0);
+  $('#count').innerHTML=`<strong>${fmt(res.length)}</strong> ${res.length===1?'titolo':'titoli'} (${fmt(vol)} volumi)`;
+  $('#reset').hidden=!(st.q||st.cls||st.div||st.loc);
+  $('#shelf').classList.toggle('pick',!!st.cls);
+  $('#shelf').querySelectorAll('.spine').forEach(b=>b.classList.toggle('on',b.dataset.k===st.cls));
+  document.querySelectorAll('#loc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.loc));
+  if(!res.length){$('#list').innerHTML='<li class="empty">Nessun libro trovato. Prova con meno parole, controlla l\'ortografia o togli i filtri. Puoi cercare anche solo una parte del cognome dell\'autore.</li>';$('#more').hidden=true;return}
+  $('#list').innerHTML=res.slice(0,st.shown).map(r=>`<li class="card"><div class="lab" title="Collocazione"><b>${esc(r.cn)}</b><span>${esc(r.cl)}</span></div><div>
+    <h3>${hi(r.t,toks)}</h3>${r.a?`<p class="au">${hi(r.a,toks)}</p>`:''}
+    <p class="pub">${hi([r.e,r.p].filter(Boolean).join('. '),toks)}${r.s?` (${hi(r.s,toks)})`:''}</p>
+    <div class="tags">${ub(r)}</div>
+    <details><summary>Scheda completa</summary><p>Collocazione: ${esc(r.c)}. Ubicazione: ${r.g?esc(r.g+' Generale'):''}${r.g&&r.f?' + ':''}${r.f?esc(r.f+' Fondo Aloè'):''}.</p>${r.x?`<p>Descrizione: ${esc(r.x)}</p>`:''}<p>Numero di inventario: ${esc(r.i)}</p></details>
+  </div></li>`).join('');
+  const left=res.length-st.shown;$('#more').hidden=left<=0;$('#more').textContent=`Mostra altri ${fmt(Math.min(40,left))} (ne restano ${fmt(left)})`;
+}
+let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=e.target.value;if(st.sort!=='rel'&&!st.q)st.sort=st.sort;run()},180)});
+$('#f').addEventListener('submit',e=>{e.preventDefault();st.q=$('#q').value;run()});
+document.querySelectorAll('.ex button').forEach(b=>b.onclick=()=>{$('#q').value=b.textContent;st.q=b.textContent;run()});
+document.querySelectorAll('#loc button').forEach(b=>b.onclick=()=>{st.loc=b.dataset.v;run()});
+$('#div').onchange=e=>{st.div=e.target.value;run()};
+$('#sort').onchange=e=>{st.sort=e.target.value;run()};
+$('#more').onclick=()=>{st.shown+=40;draw()};
+$('#reset').onclick=()=>{st={q:'',cls:'',div:'',loc:'',sort:st.sort,shown:40};$('#q').value='';divs();run()};
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+function start(data){D=data.map(prep);shelf();divs();run()}
+if(window.CATALOGO)start(window.CATALOGO);
+else fetch('catalogo.json').then(r=>r.json()).then(start).catch(()=>{$('#list').innerHTML='<li class="empty">Non riesco a caricare il catalogo. Ricarica la pagina.</li>'});
+}
+</script>
+
+</html>
