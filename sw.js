@@ -1,6 +1,6 @@
 // Fa funzionare il catalogo anche senza connessione. Cambiare VERSIONE quando si aggiorna catalogo.json.
-const VERSIONE='catalogo-2026-11-26';
-const FILE=['./','index.html','catalogo.json','manifest.json','icona-192.png','icona-512.png'];
+const VERSIONE='catalogo-2026-11-28';
+const FILE=['./','index.html','catalogo.json','manifest.json','icona-192.png','icona-512.png','logo.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSIONE).then(c=>c.addAll(FILE)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==VERSIONE).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;

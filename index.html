@@ -26,6 +26,10 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-s
 header{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem);padding-bottom:1.6rem}
 h1{font:700 clamp(32px,5vw,48px)/1.05 Literata,Georgia,serif;letter-spacing:-.02em;margin:0 0 .3rem}
 .sub{margin:0 0 1.2rem;opacity:.85;font-size:16px}
+.head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start;margin-bottom:18px}
+.logo{display:block;background:#fff;border-radius:12px;padding:8px;width:112px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.logo img{display:block;width:100%;height:auto}
+@media(max-width:600px){.head{gap:14px}.logo{width:68px;padding:5px;border-radius:8px}}
 .search{display:flex;gap:8px;flex-wrap:wrap}
 #q{flex:1 1 300px;font:inherit;font-size:18px;padding:14px 16px;border-radius:10px;border:2px solid transparent;background:#fff;color:#16181d}
 #q:focus{outline:none;border-color:#ffd54a}
@@ -85,8 +89,10 @@ footer{border-top:1px solid var(--line);padding-block:1.2rem 2rem;color:var(--mu
 </style>
 
 <header class="band"><div class="wrap">
+  <div class="head"><a class="logo" href="./" aria-label="Convitto Nazionale G.B. Vico, Chieti"><img src="logo.jpg" alt="Logo del Convitto Nazionale G.B. Vico di Chieti" width="350" height="360"></a><div>
   <h1>Catalogo della biblioteca</h1>
   <p class="sub">Convitto Nazionale "G.B. Vico" di Chieti. Cerca tra gli 11.331 volumi per titolo, autore, editore, argomento o collocazione.</p>
+  </div></div>
   <form class="search" id="f" role="search">
     <input id="q" type="search" placeholder="Es. Calvino, Odissea, storia di Chieti, 853 SCI" autocomplete="off" aria-label="Cerca nel catalogo">
   </form>
